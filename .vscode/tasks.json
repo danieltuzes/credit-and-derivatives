@@ -6,6 +6,9 @@
       "type": "process",
       "command": "pnpm",
       "args": ["run", "deploy", "--", "${input:commitMessage}"],
+      "options": {
+        "env": { "EXPLICO_LATEX_CACHE": "${workspaceFolder}/.cache/explico-latex" }
+      },
       "detail": "Run every check, commit all changes on main, push, and trigger GitHub Pages.",
       "problemMatcher": []
     },
@@ -14,6 +17,9 @@
       "type": "process",
       "command": "pnpm",
       "args": ["verify"],
+      "options": {
+        "env": { "EXPLICO_LATEX_CACHE": "${workspaceFolder}/.cache/explico-latex" }
+      },
       "group": {
         "kind": "test",
         "isDefault": true
@@ -25,6 +31,9 @@
       "type": "process",
       "command": "pnpm",
       "args": ["run", "serve"],
+      "options": {
+        "env": { "EXPLICO_LATEX_CACHE": "${workspaceFolder}/.cache/explico-latex" }
+      },
       "isBackground": true,
       "presentation": {
         "reveal": "always",
