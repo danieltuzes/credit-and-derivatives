@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
+# A push publishes nothing. This runs only when started: by the "Course: Deploy
+# to GitHub Pages" or "Course: Commit all and deploy" task, by
+# `gh workflow run deploy.yml`, or with "Run workflow" on the Actions tab.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # Read-only by default; the deploy job below elevates only what it needs.

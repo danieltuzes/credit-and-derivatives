@@ -49,42 +49,44 @@ if (branch !== 'main') {
   );
 }
 
-const message =
-  process.argv.slice(2).join(' ').trim() || 'chore: update course and deploy';
+// `pnpm run <script> -- <args>` hands the `--` on to the script.
+const args = process.argv.slice(2).filter((arg) => arg !== '--');
+// Publish what is already committed: no checks, no new commit.
+const deployOnly = args.includes('--deploy-only');
 
-run('pnpm', ['verify']);
-run('git', ['add', '--all']);
+function commitAll(message: string): void {
+  run('pnpm', ['verify']);
+  run('git', ['add', '--all']);
 
-let createdCommit = false;
-const staged = spawnSync('git', ['diff', '--cached', '--quiet'], {
-  cwd: process.cwd(),
-  stdio: 'inherit',
-  shell: false,
-});
-if (staged.error) throw staged.error;
-if (staged.status === 1) {
-  run('git', ['commit', '-m', message]);
-  createdCommit = true;
-} else if (staged.status !== 0) {
+  const staged = spawnSync('git', ['diff', '--cached', '--quiet'], {
+    cwd: process.cwd(),
+    stdio: 'inherit',
+    shell: false,
+  });
+  if (staged.error) throw staged.error;
+  if (staged.status === 1) {
+    run('git', ['commit', '-m', message]);
+  } else if (staged.status !== 0) {
+    throw new Error(
+      `git diff --cached --quiet failed with exit code ${staged.status}`,
+    );
+  } else {
+    process.stdout.write(
+      'No changes to commit; pushing the current main branch.\n',
+    );
+  }
+}
+
+if (!deployOnly) {
+  commitAll(args.join(' ').trim() || 'chore: update course and deploy');
+} else if (capture('git', ['status', '--porcelain']) !== '') {
   throw new Error(
-    `git diff --cached --quiet failed with exit code ${staged.status}`,
-  );
-} else {
-  process.stdout.write(
-    'No changes to commit; pushing the current main branch.\n',
+    'Only committed files are published, but the working tree has changes. Commit them, or use "Course: Commit all and deploy".',
   );
 }
 
 run('gh', ['auth', 'status']);
 const commit = capture('git', ['rev-parse', 'HEAD']);
-const remoteBeforePush = capture('git', [
-  'ls-remote',
-  '--heads',
-  'origin',
-  'refs/heads/main',
-]).split(/\s+/)[0];
-const pushWillTriggerDeploy = remoteBeforePush !== commit;
-
 run('git', ['push', 'origin', 'main']);
 
 const remoteCommit = capture('git', [
@@ -99,7 +101,7 @@ if (remoteCommit !== commit) {
   );
 }
 
-function findDeployRun(event: 'push' | 'workflow_dispatch'): string {
+function findDeployRun(): string {
   return capture('gh', [
     'run',
     'list',
@@ -110,7 +112,7 @@ function findDeployRun(event: 'push' | 'workflow_dispatch'): string {
     '--commit',
     commit,
     '--event',
-    event,
+    'workflow_dispatch',
     '--limit',
     '1',
     '--json',
@@ -120,17 +122,13 @@ function findDeployRun(event: 'push' | 'workflow_dispatch'): string {
   ]);
 }
 
-const event =
-  createdCommit || pushWillTriggerDeploy ? 'push' : 'workflow_dispatch';
-let previousRun = '';
-if (event === 'workflow_dispatch') {
-  previousRun = findDeployRun(event);
-  run('gh', ['workflow', 'run', 'deploy.yml', '--ref', 'main']);
-}
+// A push starts no workflow, so start the one run, then wait for it to appear.
+const previousRun = findDeployRun();
+run('gh', ['workflow', 'run', 'deploy.yml', '--ref', 'main']);
 
 let runId = '';
 for (let attempt = 0; attempt < 30; attempt += 1) {
-  runId = findDeployRun(event);
+  runId = findDeployRun();
   if (runId && runId !== previousRun) break;
   await new Promise((resolve) => setTimeout(resolve, 2_000));
 }

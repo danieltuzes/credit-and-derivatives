@@ -70,13 +70,20 @@ on `PATH`) is the simplest fix.
 | `pnpm verify`                       | Every required pre-review check, in order |
 | `pnpm serve`                        | Host the course on the local network      |
 | `pnpm deploy -- "message"`          | Verify, commit, push, and await Pages     |
+| `pnpm run deploy:pages`             | Push committed `main` and await Pages     |
 
 VS Code exposes the same workflows as **Course: Check for no errors**,
-**Course: Host content**, and **Course: Commit all and deploy** under
-**Tasks: Run Task**. The deployment task requires an authenticated GitHub CLI
-(`gh auth login`) and waits for the Pages workflow to finish. Automated
-verification does not replace the human source and quantitative review required
-by [`AI_POLICY.md`](AI_POLICY.md).
+**Course: Host content**, **Course: Commit all and deploy**, and **Course:
+Deploy to GitHub Pages** under **Tasks: Run Task**.
+
+A push to `main` builds and publishes nothing on GitHub. The site is built there
+only when one of the two deploy tasks, or **Run workflow** on the Actions tab,
+starts the Pages workflow; pull requests still run `pnpm verify`. **Deploy to
+GitHub Pages** publishes the committed `main` without running the checks, while
+**Commit all and deploy** runs `pnpm verify` first. Both tasks require an
+authenticated GitHub CLI (`gh auth login`) and wait for the workflow to finish.
+Automated verification does not replace the human source and quantitative review
+required by [`AI_POLICY.md`](AI_POLICY.md).
 
 ## Repository map
 

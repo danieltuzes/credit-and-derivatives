@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "verify": "pnpm format:check && pnpm validate:content && pnpm check && pnpm test && pnpm test:e2e && astro build",
     "serve": "astro dev --host 0.0.0.0",
-    "deploy": "tsx scripts/commit-and-deploy.ts"
+    "deploy": "tsx scripts/commit-and-deploy.ts",
+    "deploy:pages": "tsx scripts/commit-and-deploy.ts --deploy-only"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.1",

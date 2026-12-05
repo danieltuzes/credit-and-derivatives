@@ -1,9 +1,9 @@
 name: Quality
 
+# Pull requests only: a push to main builds nothing here. Run `pnpm verify`
+# locally, as the "Course: Commit all and deploy" task does.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -50,9 +50,8 @@ jobs:
 
       # The PDFs an earlier run compiled; each build compiles only the ones
       # whose chapter, part or course changed (explico 0.14.0 migration step
-      # 13), so the second build reuses all of the first's. Its own key, so it
-      # never races deploy.yml's save on a push to main; `restore-keys` reads
-      # the newest of either.
+      # 13), so the second build reuses all of the first's. Its own key, apart
+      # from deploy.yml's; `restore-keys` reads the newest of either.
       - name: Restore compiled PDFs
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:

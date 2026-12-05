@@ -2,6 +2,14 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Course: Deploy to GitHub Pages",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["run", "deploy:pages"],
+      "detail": "Publish the committed main: push it, build once on GitHub Pages, and follow the run. Runs no local checks.",
+      "problemMatcher": []
+    },
+    {
       "label": "Course: Commit all and deploy",
       "type": "process",
       "command": "pnpm",
