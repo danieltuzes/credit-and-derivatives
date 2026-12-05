@@ -47,7 +47,7 @@ whatever sits in this folder is a disposable local copy.
 - **`Hull J.C. - Options, futures and other derivatives (2012, Pearson) - libgen.li.djvu`**
   — Hull, _Options, Futures, and Other Derivatives_, 8th (Global) ed., 2012,
   Pearson. DjVu with an OCR layer; not searchable with standard tools — use
-  `hull-8e.txt` instead.
+  `hull-8e.txt` instead, and read its caveats below.
 - **`Fixed Income Securities{Bruce Tuckman, Angel Serrat}(2022, John Wiley &amp_ Sons){113312547} libgen.li.pdf`**
   — Tuckman & Serrat, _Fixed Income Securities: Tools for Today's Markets_, 4th
   ed., 2022, Wiley (ISBN 9781119835554). Born-digital PDF with a real text layer.
@@ -77,3 +77,36 @@ djvutxt "reference-library/Hull J.C. - Options, futures and other derivatives (2
 pdftotext "reference-library/Fixed Income Securities{Bruce Tuckman, Angel Serrat}(2022, John Wiley &amp_ Sons){113312547} libgen.li.pdf" \
   reference-library/tuckman-4e.txt
 ```
+
+### Caveats for `hull-8e.txt`
+
+The file is the DjVu's embedded text layer as `djvutxt` returns it (a re-run on
+2026-12-05 was byte-identical). That layer is OCR output, so it is not a faithful
+copy of the printed page.
+
+**Maths is unreliable.** The file has no Greek letters and no √, ∫, ∑ or ∂. For
+example, σ appears as `a`, `<r` or `cr`, and superscripts and subscripts are
+flattened. Use the text to find a passage, then check every formula, sign and
+symbol against the page image, written outside the repository:
+
+```sh
+# ddjvu ships in djvulibre-bin; -page takes the DjVu page number
+ddjvu -format=tiff -page=571 \
+  "reference-library/Hull J.C. - Options, futures and other derivatives (2012, Pearson) - libgen.li.djvu" \
+  /tmp/hull-page.tif
+```
+
+**Counting page breaks does not give the DjVu page number.** `djvutxt` ends each
+page that has text with a form feed, and DjVu pages 1, 3, 23 and 819 have none.
+Numbering the form-feed-separated blocks of the file from 1:
+
+| Block   | DjVu page |
+| ------- | --------- |
+| 1       | block + 1 |
+| 2–20    | block + 2 |
+| 21–815  | block + 3 |
+| 816–866 | block + 4 |
+
+Neither number is the printed page number that a locator cites. Read that from
+the running header at the top of the block. For example, block 568 is DjVu page
+571 and printed page 548.
