@@ -57,6 +57,7 @@ desktop.ini
 .tmp/
 .temp/
 *.local
+__pycache__/
 
 # Reference library — copyrighted source PDFs/DjVu for author use only.
 # Canonical copies live in the shared team library; this dir is a local cache.

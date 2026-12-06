@@ -59,6 +59,9 @@ whatever sits in this folder is a disposable local copy.
   PDF directly.
 - **`Hull 8e OCR/`**, **`Shreve SCF2 OCR/`**, **`Tuckman 4e OCR/`** — the LLM OCR
   of every page (see "The LLM OCR" below). Not in git; copied in by hand.
+- **`Hull 8e OCR repaired/`**, **`Tuckman 4e OCR repaired/`** — the same, with the
+  errors a source can confirm corrected (see "Repaired copies" below). Made by
+  `scripts/ocr/repair_ocr.py`; not in git.
 
 Terms used from here on:
 
@@ -75,9 +78,10 @@ Terms used from here on:
 
 We prefer the LLM OCR over the classic OCR extracts for reading Hull and Shreve.
 No full LaTeX reconstruction of any book will be made (decision of 6 December
-2026): the LaTeX in the LLM OCR is not corrected, normalised or compiled, and it
-is not a source. Use it to find and read; verify what you rely on against the
-page image.
+2026): the LaTeX in the LLM OCR is not normalised or compiled, and it is not a
+source. Where a repaired copy exists, read that instead of the original; it
+corrects only what a source confirms (see "Repaired copies" below). Use the
+OCR to find and read; verify what you rely on against the page image.
 
 | You need                                                          | Read                                     | Why                                                                                        |
 | ----------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -106,6 +110,9 @@ raw/page_N.txt        model output for source page N, one file per page
 pages_md/page_N.md    the same page as Markdown
 search.txt            the whole book in one file, made from raw/ by a script (no model)
 ```
+
+A repaired copy has the same three, plus `repairs.txt`, `repairs.json` and
+`unrepaired.json`.
 
 `raw/page_N.txt` is a list of blocks, `<BLOCK>kind[x0,y0,x1,y1]<FORK>content`,
 with boxes on a 0–999 scale from the page's top-left corner (a `title` may read
@@ -183,14 +190,41 @@ path, or excerpt them at length.
   `Fixed Income Securities Bruce Tuckman.zip`) hold exactly `raw/` and
   `pages_md/` (1,740, 1,140 and 1,118 files). Unzip each into its `… OCR/`
   folder. `search.txt` is not in them; copy it with the folders.
-- **`search.txt`** is made from `raw/` by a script that is not in this
-  repository: digits the model spaced out are rejoined, money signs kept, HTML
-  table tags dropped, and a marker line precedes every page, for example
+- **`search.txt`** is made from `raw/` by `scripts/ocr/make_search.py` (no
+  model): digits the model spaced out are rejoined, money signs kept, HTML table
+  tags dropped, and a marker line precedes every page, for example
   `==== Tuckman 4e | PDF page 96 | printed page 80 ====`. The printed page is
   the `page_number` block as read (see above), or `~` and an estimate when there
-  is none. Grep it, then open `pages_md/page_96.md`.
+  is none or when the block is more than 3 away from source page minus offset
+  (a chapter number). Grep it, then open `pages_md/page_96.md`.
 - **No OCR folders on this machine:** use the `.txt` extractions and the page
   images. If no source opens, mark the claim `NEEDS_SOURCE`.
+
+#### Repaired copies
+
+`scripts/ocr/repair_ocr.py` writes a corrected copy of an LLM OCR folder, with no
+model and no network; the original is not touched. It edits an equation only
+when the edit makes its characters and whole numbers equal to a source's.
+Method, limits and tests: [`scripts/ocr/README.md`](../scripts/ocr/README.md).
+
+| Book       | Checked against                             | Equations repaired | Left, in `unrepaired.json` |
+| ---------- | ------------------------------------------- | -----------------: | -------------------------: |
+| Tuckman 4e | The PDF's own characters inside each box    |     50 on 26 pages |                         30 |
+| Hull 8e    | The classic OCR, for lost dollar signs only |     61 on 33 pages |                          – |
+| Shreve II  | The classic OCR, for lost dollar signs only |        0 (no copy) |                          – |
+
+- **What changes:** a letter read as another (italic _h_ as _b_, `v` for ν), a
+  minus read for a decimal point, a lost or misread dollar sign, a leading zero
+  or digit order the page does not print. Nothing else in the LaTeX is touched.
+- **What does not:** superscript versus subscript, most punctuation, equations
+  in a different order than the source, anything ambiguous. Those stay as the
+  model wrote them; `unrepaired.json` lists the Tuckman ones.
+- **Checks made:** the 27 repaired Tuckman equations that were in the model
+  test have the characters Sonnet corrected from the PDF glyphs; 10 random
+  repaired Hull equations match the page image. Still a draft, not a review.
+- **Deliver by hand** like the originals (the same rules: never commit or
+  excerpt). Anyone with the original LLM OCR and the book can rebuild a copy
+  with the command in the tool's README.
 
 ### The `.txt` extractions
 
